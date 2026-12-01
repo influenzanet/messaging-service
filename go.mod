@@ -7,8 +7,8 @@ require (
 	github.com/golang/protobuf v1.5.4
 	github.com/google/uuid v1.6.0
 	github.com/influenzanet/go-utils v0.2.14
-	github.com/influenzanet/logging-service v0.2.0
-	github.com/influenzanet/study-service v1.7.2
+	github.com/influenzanet/logging-service v0.2.1-staging.6
+	github.com/influenzanet/study-service v1.9.3-staging.2
 	github.com/influenzanet/user-management-service v1.2.13-staging
 	github.com/jordan-wright/email v4.0.1-0.20210109023952-943e75fe5223+incompatible
 	go.mongodb.org/mongo-driver v1.17.9
@@ -31,7 +31,7 @@ require (
 	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20260622175928-b703f567277d // indirect
 )
 
 godebug default=go1.25
