@@ -52,8 +52,8 @@ github.com/influenzanet/logging-service v0.2.1-staging.6 h1:k/P9/rhGlTk0qohPfLvO
 github.com/influenzanet/logging-service v0.2.1-staging.6/go.mod h1:+7yT4wXlHR9v5s84L6+6mfLEZGGpNx7Vva30k0lToso=
 github.com/influenzanet/study-service v1.9.3-staging.2 h1:5ickwYfMbICI+0+j8iK1w7KiFQ+cA2NwysVIKyCkCcM=
 github.com/influenzanet/study-service v1.9.3-staging.2/go.mod h1:1ntpZL9eMp5/+iT6uz7iBrRMsDQ3EsNegm/hpdgyMjY=
-github.com/influenzanet/user-management-service v1.2.13-staging h1:dziMo8RPTbqDFlFflittJjXXURhZUzCBUhMdVh5Poks=
-github.com/influenzanet/user-management-service v1.2.13-staging/go.mod h1:jD4/bUaVk7PkRXZLg1YLWthKV29936EwUWL3Q2H542s=
+github.com/influenzanet/user-management-service v1.2.14-staging.5 h1:QKmSTonRG9dNC+nNKrI1Xno6DSz5o46W6IpTdmOgUk4=
+github.com/influenzanet/user-management-service v1.2.14-staging.5/go.mod h1:E9fqifn5ttGU17gR+PO7SrZNvv7lloG4FwTljPuFn4Y=
 github.com/jordan-wright/email v4.0.1-0.20210109023952-943e75fe5223+incompatible h1:jdpOPRN1zP63Td1hDQbZW73xKmzDvZHzVdNYxhnTMDA=
 github.com/jordan-wright/email v4.0.1-0.20210109023952-943e75fe5223+incompatible/go.mod h1:1c7szIrayyPPB/987hsnvNzLushdWf4o/79s3P08L8A=
 github.com/klauspost/compress v1.18.7 h1:aUyZsS4kH3QTKurYhAOwAHxllVPnOthb3vPfnF1Ehjw=
