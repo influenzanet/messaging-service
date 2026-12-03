@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/influenzanet/messaging-service/pkg/whatsappinbound"
 	umAPI "github.com/influenzanet/user-management-service/pkg/api"
 	"google.golang.org/grpc"
 )
@@ -54,7 +55,7 @@ func stopFrom(phoneNumberID string) []byte {
 func TestWebhookProcessorFollowsTheEnvironment(t *testing.T) {
 	env := map[string]string{"WHATSAPP_PHONE_NUMBER_ID": "555", "WHATSAPP_WEBHOOK_INSTANCE_ID": "italy"}
 	remover := &recordingRemover{}
-	processor := webhookProcessor(func(k string) string { return env[k] }, nil, remover)
+	processor := webhookProcessor(func(k string) string { return env[k] }, whatsappinbound.New(nil, remover))
 	if processor == nil {
 		t.Fatal("no processing although both variables are set")
 	}
@@ -68,7 +69,7 @@ func TestWebhookProcessorFollowsTheEnvironment(t *testing.T) {
 	}
 
 	delete(env, "WHATSAPP_WEBHOOK_INSTANCE_ID")
-	if p := webhookProcessor(func(k string) string { return env[k] }, nil, remover); p != nil {
+	if p := webhookProcessor(func(k string) string { return env[k] }, whatsappinbound.New(nil, remover)); p != nil {
 		t.Errorf("a processing was built without an instance: %v", p)
 	}
 }

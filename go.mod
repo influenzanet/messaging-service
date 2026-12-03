@@ -8,7 +8,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/influenzanet/go-utils v0.2.14
 	github.com/influenzanet/logging-service v0.2.1-staging.6
-	github.com/influenzanet/study-service v1.9.3-staging.2
+	github.com/influenzanet/study-service v1.9.3-staging.3
 	github.com/influenzanet/user-management-service v1.2.14-staging.5
 	github.com/jordan-wright/email v4.0.1-0.20210109023952-943e75fe5223+incompatible
 	go.mongodb.org/mongo-driver v1.17.9

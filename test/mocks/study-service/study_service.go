@@ -1224,6 +1224,26 @@ func (mr *MockStudyServiceApiClientMockRecorder) StreamStudyResponses(ctx, in an
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamStudyResponses", reflect.TypeOf((*MockStudyServiceApiClient)(nil).StreamStudyResponses), varargs...)
 }
 
+// SubmitQuickResponse mocks base method.
+func (m *MockStudyServiceApiClient) SubmitQuickResponse(ctx context.Context, in *api.SubmitQuickResponseReq, opts ...grpc.CallOption) (*api.SubmitQuickResponseResp, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SubmitQuickResponse", varargs...)
+	ret0, _ := ret[0].(*api.SubmitQuickResponseResp)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SubmitQuickResponse indicates an expected call of SubmitQuickResponse.
+func (mr *MockStudyServiceApiClientMockRecorder) SubmitQuickResponse(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SubmitQuickResponse", reflect.TypeOf((*MockStudyServiceApiClient)(nil).SubmitQuickResponse), varargs...)
+}
+
 // SubmitResponse mocks base method.
 func (m *MockStudyServiceApiClient) SubmitResponse(ctx context.Context, in *api.SubmitResponseReq, opts ...grpc.CallOption) (*api.AssignedSurveys, error) {
 	m.ctrl.T.Helper()

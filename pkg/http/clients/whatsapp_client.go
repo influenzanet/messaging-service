@@ -114,8 +114,6 @@ const maxAcceptedResponseBytes = 64 << 10
 // The flat params map is parsed and validated by parseTemplateParams; see
 // whatsapp_template_params.go for the key conventions it recognizes.
 func (c *WhatsAppClient) SendTemplateMessage(ctx context.Context, toPhoneNumber, templateName, lang string, params map[string]string) (string, error) {
-	apiURL := fmt.Sprintf("%s/%s/messages", c.apiBaseURL, c.phoneNumberID)
-
 	template := map[string]interface{}{
 		"name": templateName,
 		"language": map[string]string{
@@ -140,6 +138,34 @@ func (c *WhatsAppClient) SendTemplateMessage(ctx context.Context, toPhoneNumber,
 		"template":          template,
 	}
 
+	return c.postMessage(ctx, payload, "SendTemplateMessage",
+		fmt.Sprintf("to:%s template:%s lang:%s", types.MaskPhone(toPhoneNumber), templateName, lang))
+}
+
+// SendTextMessage sends a free-form text message and returns the id Meta gave it, like
+// SendTemplateMessage. Meta delivers it only inside the 24-hour window that a message from the
+// recipient opens; outside it, Meta refuses the message (error 131047).
+func (c *WhatsAppClient) SendTextMessage(ctx context.Context, toPhoneNumber, text string) (string, error) {
+	payload := map[string]interface{}{
+		"messaging_product": "whatsapp",
+		"recipient_type":    "individual",
+		"to":                toPhoneNumber,
+		"type":              "text",
+		"text": map[string]interface{}{
+			"preview_url": false,
+			"body":        text,
+		},
+	}
+	// The text is not logged: it may say what the participant reported.
+	return c.postMessage(ctx, payload, "SendTextMessage",
+		fmt.Sprintf("to:%s text:%d chars", types.MaskPhone(toPhoneNumber), len([]rune(text))))
+}
+
+// postMessage posts a message payload to Meta and returns the id Meta gave the message. op names
+// the operation in the logs and detail describes the message there, without personal data.
+func (c *WhatsAppClient) postMessage(ctx context.Context, payload map[string]interface{}, op, detail string) (string, error) {
+	apiURL := fmt.Sprintf("%s/%s/messages", c.apiBaseURL, c.phoneNumberID)
+
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return "", err
@@ -153,11 +179,11 @@ func (c *WhatsAppClient) SendTemplateMessage(ctx context.Context, toPhoneNumber,
 	req.Header.Set("Authorization", "Bearer "+c.apiToken)
 	req.Header.Set("Content-Type", "application/json")
 
-	logger.Info.Printf("WhatsApp SendTemplateMessage -> to:%s template:%s lang:%s", types.MaskPhone(toPhoneNumber), templateName, lang)
+	logger.Info.Printf("WhatsApp %s -> %s", op, detail)
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		sendErr := &WhatsAppSendError{cause: err}
-		logger.Error.Printf("WhatsApp SendTemplateMessage: %v", sendErr)
+		logger.Error.Printf("WhatsApp %s: %v", op, sendErr)
 		return "", sendErr
 	}
 	defer resp.Body.Close()
@@ -183,7 +209,7 @@ func (c *WhatsAppClient) SendTemplateMessage(ctx context.Context, toPhoneNumber,
 			// Timeouts/disconnects can occur after the response headers arrive.
 			sendErr.cause = decodeErr
 		}
-		logger.Error.Printf("WhatsApp SendTemplateMessage: %v", sendErr)
+		logger.Error.Printf("WhatsApp %s: %v", op, sendErr)
 		return "", sendErr
 	}
 	wamid := acceptedMessageID(resp.Body)
@@ -191,12 +217,12 @@ func (c *WhatsAppClient) SendTemplateMessage(ctx context.Context, toPhoneNumber,
 		// Accepted all the same, so not an error: sending it again would deliver it twice.
 		// Its delivery statuses cannot be matched to it. The body is not logged: it echoes
 		// the recipient's number.
-		logger.Warning.Println("WhatsApp SendTemplateMessage: delivered to API, but the response names no message id")
+		logger.Warning.Printf("WhatsApp %s: delivered to API, but the response names no message id", op)
 		return "", nil
 	}
 	// The wamid holds the recipient's number: only its reference is logged, the one the
 	// webhook logs with the delivery statuses of this message.
-	logger.Info.Printf("WhatsApp SendTemplateMessage: delivered to API, wamid_ref=%s", types.WAMIDLogRef(wamid))
+	logger.Info.Printf("WhatsApp %s: delivered to API, wamid_ref=%s", op, types.WAMIDLogRef(wamid))
 
 	return wamid, nil
 }

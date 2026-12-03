@@ -41,6 +41,8 @@ func (dbService *MessageDBService) AddToSentWhatsApp(instanceID string, msg type
 	archivedAt := time.Now()
 	msg.ToPhoneNumber = types.MaskPhone(msg.ToPhoneNumber)
 	msg.ContentParams = nil
+	// The text of a free-form message may say what the participant reported: not archived.
+	msg.Text = ""
 	msg.ID = primitive.NilObjectID
 	// Queue bookkeeping: the archive states the outcome in its own status field.
 	msg.Delivered = false

@@ -765,6 +765,26 @@ func (mr *MockUserManagementApiClientMockRecorder) StreamUsers(ctx, in any, opts
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamUsers", reflect.TypeOf((*MockUserManagementApiClient)(nil).StreamUsers), varargs...)
 }
 
+// UnsubscribeWithToken mocks base method.
+func (m *MockUserManagementApiClient) UnsubscribeWithToken(ctx context.Context, in *api.UnsubscribeWithTokenReq, opts ...grpc.CallOption) (*api.ServiceStatus, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UnsubscribeWithToken", varargs...)
+	ret0, _ := ret[0].(*api.ServiceStatus)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UnsubscribeWithToken indicates an expected call of UnsubscribeWithToken.
+func (mr *MockUserManagementApiClientMockRecorder) UnsubscribeWithToken(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UnsubscribeWithToken", reflect.TypeOf((*MockUserManagementApiClient)(nil).UnsubscribeWithToken), varargs...)
+}
+
 // UpdateContactPreferences mocks base method.
 func (m *MockUserManagementApiClient) UpdateContactPreferences(ctx context.Context, in *api.ContactPreferencesMsg, opts ...grpc.CallOption) (*api.User, error) {
 	m.ctrl.T.Helper()

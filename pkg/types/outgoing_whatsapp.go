@@ -22,4 +22,9 @@ type OutgoingWhatsApp struct {
 	// later are matched. It is absent on a message Meta never accepted, and on one whose
 	// acceptance named no id.
 	WAMID string `bson:"wamid,omitempty"`
+	// Text, when set, makes this a free-form text message instead of a template message:
+	// TemplateName and ContentParams are then empty. Meta delivers such a message only inside
+	// the 24-hour window that a message from the participant opens, so it is queued only as an
+	// answer to one (the reply to a quick-reply tap). Like ContentParams, it is not archived.
+	Text string `bson:"text,omitempty"`
 }

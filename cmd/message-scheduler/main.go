@@ -539,6 +539,29 @@ type whatsAppSender interface {
 	SendTemplateMessage(context.Context, string, string, string, map[string]string) (string, error)
 }
 
+// whatsAppTextSender sends a free-form text message. The real client implements it; a sender
+// that does not cannot send the queued text messages (the replies to quick-reply taps).
+type whatsAppTextSender interface {
+	SendTextMessage(ctx context.Context, toPhoneNumber, text string) (string, error)
+}
+
+// errNoTextSender refuses a text message to a sender that cannot send one; it is charged like
+// any other failed attempt.
+var errNoTextSender = errors.New("the WhatsApp sender cannot send free-form text messages")
+
+// sendWhatsApp sends a queued message: a free-form text message when it has a text, a template
+// message otherwise.
+func sendWhatsApp(ctx context.Context, wac whatsAppSender, msg types.OutgoingWhatsApp) (string, error) {
+	if msg.Text == "" {
+		return wac.SendTemplateMessage(ctx, msg.ToPhoneNumber, msg.TemplateName, msg.Lang, msg.ContentParams)
+	}
+	textSender, ok := wac.(whatsAppTextSender)
+	if !ok {
+		return "", errNoTextSender
+	}
+	return textSender.SendTextMessage(ctx, msg.ToPhoneNumber, msg.Text)
+}
+
 // deliveredWhatsApp is the outcome of a message Meta accepted.
 func deliveredWhatsApp() types.WhatsAppSendOutcome {
 	return types.WhatsAppSendOutcome{Status: types.WhatsAppStatusDelivered}
@@ -812,7 +835,7 @@ processQueue:
 
 			// Direct HTTP call to Meta API, bounded by the context timeout
 			sendCtx, cancel := context.WithTimeout(context.Background(), whatsAppSendTimeout)
-			wamid, err := wac.SendTemplateMessage(sendCtx, msg.ToPhoneNumber, msg.TemplateName, msg.Lang, msg.ContentParams)
+			wamid, err := sendWhatsApp(sendCtx, wac, msg)
 			cancel()
 			if err != nil {
 				logger.Error.Printf("Could not send whatsapp ('%s') in instance %s (attempt %d): %v", msg.MessageType, instanceID, msg.SendAttempt+1, err)

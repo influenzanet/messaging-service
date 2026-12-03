@@ -18,6 +18,7 @@ import (
 	"github.com/influenzanet/messaging-service/pkg/http/clients"
 	"github.com/influenzanet/messaging-service/pkg/templates"
 	"github.com/influenzanet/messaging-service/pkg/types"
+	"github.com/influenzanet/messaging-service/pkg/whatsappqueue"
 	studyAPI "github.com/influenzanet/study-service/pkg/api"
 	umAPI "github.com/influenzanet/user-management-service/pkg/api"
 )
@@ -49,7 +50,7 @@ func saveOutgoingWhatsApp(
 ) *types.OutgoingWhatsApp {
 	waOutgoing := prepareOutgoingWhatsApp(instanceID, user, template, contentInfos)
 	if waOutgoing != nil {
-		if _, err := messageDBService.AddToOutgoingWhatsApp(instanceID, *waOutgoing); err != nil {
+		if _, err := whatsappqueue.Queue(messageDBService, instanceID, *waOutgoing); err != nil {
 			logger.Error.Printf("failed to queue outgoing whatsapp for user %s, falling back to e-mail: %v", user.Id, err)
 			return nil
 		}
@@ -575,14 +576,9 @@ func hasNotificationChannel(user *umAPI.User) bool {
 }
 
 // getVerifiedPhone returns the first verified phone number from the user's contact infos,
-// or empty string if none exists.
+// or empty string if none exists (see whatsappqueue.VerifiedPhone).
 func getVerifiedPhone(user *umAPI.User) string {
-	for _, ci := range user.GetContactInfos() {
-		if ci.GetType() == "phone" && ci.GetConfirmedAt() > 0 {
-			return ci.GetPhone()
-		}
-	}
-	return ""
+	return whatsappqueue.VerifiedPhone(user)
 }
 
 // resolveWhatsAppValue resolves one whatsappParams value: a value starting with "=" is a
@@ -652,14 +648,8 @@ func prepareOutgoingWhatsApp(
 		return nil
 	}
 
-	return &types.OutgoingWhatsApp{
-		MessageType:   template.MessageType,
-		ToPhoneNumber: phone,
-		TemplateName:  template.WhatsAppTemplateName,
-		Lang:          lang,
-		ContentParams: namedParams,
-		UserID:        user.Id,
-	}
+	msg := whatsappqueue.TemplateMessage(template.MessageType, user.Id, phone, template.WhatsAppTemplateName, lang, namedParams)
+	return &msg
 }
 
 // resolveWhatsAppLang picks the language of a WhatsApp send the way the e-mail path picks its

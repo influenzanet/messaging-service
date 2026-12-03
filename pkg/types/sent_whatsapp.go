@@ -56,6 +56,44 @@ type SentWhatsApp struct {
 	// MetaErrorCode is Meta's numeric error code of a failed status. Meta's error title, message
 	// and details are not kept.
 	MetaErrorCode int `bson:"metaErrorCode,omitempty"`
+
+	// QuickReplyAt is the moment (Unix seconds) the webhook took in a tap on one of the message's
+	// quick-reply buttons. A message accepts one tap: the field is set by a conditional update, so
+	// of two taps, or of Meta delivering the same tap twice, only the first one acts. Absent until
+	// then; removed again when acting on the tap failed for a reason that may pass, so that Meta's
+	// retry can act on it.
+	QuickReplyAt int64 `bson:"quickReplyAt,omitempty"`
+}
+
+// QuickReplyClaimResult is what taking in a quick-reply tap on an archived message did.
+type QuickReplyClaimResult int
+
+const (
+	// QuickReplyClaimed: the tap is this call's to act on; the message now has QuickReplyAt.
+	QuickReplyClaimed QuickReplyClaimResult = iota + 1
+	// QuickReplyAlreadyTaken: an earlier tap on the same message was taken in (a second tap, or
+	// Meta delivering the same one again).
+	QuickReplyAlreadyTaken
+	// QuickReplyUnknownMessage: no archived message has this id (not sent by the scheduler, or
+	// purged with its account or by the retention index).
+	QuickReplyUnknownMessage
+	// QuickReplyTooOld: the message was sent before the oldest moment a tap is accepted for.
+	QuickReplyTooOld
+)
+
+// String names the result in the logs.
+func (r QuickReplyClaimResult) String() string {
+	switch r {
+	case QuickReplyClaimed:
+		return "claimed"
+	case QuickReplyAlreadyTaken:
+		return "already_taken"
+	case QuickReplyUnknownMessage:
+		return "unknown_message"
+	case QuickReplyTooOld:
+		return "too_old"
+	}
+	return "unknown"
 }
 
 // Delivery statuses Meta reports for a message it accepted.
